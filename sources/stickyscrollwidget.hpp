@@ -33,7 +33,7 @@ public:
 
     void setStickyEnabled(bool enabled);
     void refresh();
-    void setSymbolSpans(const QList<SymbolSpan> &spans, int docRevision);
+    void setSymbolSpans(const QList<SymbolSpan> &spans);
 
 signals:
     void navigateToLine(int line);
@@ -60,7 +60,6 @@ private:
     bool m_enabled = true;
     int m_paintedRevision = -1;
     SymbolIndex m_symbols;
-    int m_symbolsRevision = -1;
     QHash<int, std::shared_ptr<QTextLayout>> m_layoutCache;
 };
 

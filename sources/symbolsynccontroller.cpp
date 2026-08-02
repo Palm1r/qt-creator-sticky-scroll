@@ -43,7 +43,7 @@ void SymbolSyncController::rewire()
     }
     m_client = client;
     if (!m_client) {
-        m_sticky->setSymbolSpans({}, -1);
+        m_sticky->setSymbolSpans({});
         return;
     }
     connect(m_client, &LanguageClient::Client::documentUpdated,
@@ -67,7 +67,6 @@ void SymbolSyncController::request(LanguageClient::Schedule schedule)
     if (!m_client)
         return;
 
-    m_requestedRevision = m_editorWidget->document()->revision();
     m_client->documentSymbolCache()->requestSymbols(documentUri(), schedule);
 }
 
@@ -84,7 +83,7 @@ void SymbolSyncController::applySymbols(const LanguageServerProtocol::DocumentUr
                = std::get_if<QList<LanguageServerProtocol::SymbolInformation>>(&symbols)) {
         appendSpans(*flat, spans);
     }
-    m_sticky->setSymbolSpans(spans, m_requestedRevision);
+    m_sticky->setSymbolSpans(spans);
 }
 
 void SymbolSyncController::appendSpans(const QList<LanguageServerProtocol::DocumentSymbol> &symbols,
