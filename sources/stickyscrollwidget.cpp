@@ -178,12 +178,11 @@ void StickyScrollWidget::refresh()
     update();
 }
 
-void StickyScrollWidget::setSymbolSpans(const QList<SymbolSpan> &spans, int docRevision)
+void StickyScrollWidget::setSymbolSpans(const QList<SymbolSpan> &spans)
 {
-    if (m_symbols.spans() == spans && m_symbolsRevision == docRevision)
+    if (m_symbols.spans() == spans)
         return;
     m_symbols.setSpans(spans);
-    m_symbolsRevision = docRevision;
     scheduleUpdate();
 }
 
@@ -207,7 +206,7 @@ void StickyScrollWidget::updateSticky()
     TextDocument *textDocument = m_editor->textDocument();
     const PanelState state = computePanelState(
         doc, editorGeometry, maxLines,
-        ScopeContext{textDocument->mimeType(), m_symbols, m_symbolsRevision});
+        ScopeContext{textDocument->mimeType(), m_symbols});
 
     const int revision = doc->revision();
     const PanelLayout layout = reconcilePanel({geometry(), m_state, m_paintedRevision, isVisible()},

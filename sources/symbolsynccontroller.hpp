@@ -42,7 +42,6 @@ private:
     TextEditor::TextEditorWidget *m_editorWidget;
     StickyScrollWidget *m_sticky;
     QPointer<LanguageClient::Client> m_client;
-    int m_requestedRevision = -1;
 };
 
 }

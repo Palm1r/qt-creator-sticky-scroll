@@ -14,6 +14,7 @@
 
 #include <QTest>
 #include <QTextBlock>
+#include <QTextCursor>
 #include <QTextDocument>
 
 #include <algorithm>
@@ -921,12 +922,12 @@ void StickyScrollTest::testResolverBraceDefaultWithoutSymbols()
 
     const SymbolIndex empty;
     const PanelState viaResolver = computePanelState(
-        &doc, geometry, 5, ScopeContext{"text/x-c++src", empty, doc.revision()});
+        &doc, geometry, 5, ScopeContext{"text/x-c++src", empty});
     const PanelState viaBrace = computePanelState(&doc, geometry, 5);
     QCOMPARE(viaResolver, viaBrace);
 }
 
-void StickyScrollTest::testResolverBraceRefinesWithFreshSymbols()
+void StickyScrollTest::testResolverBraceRefinesWithSymbols()
 {
     QTextDocument doc;
     const QList<Line> lines = refinableBraceDocument();
@@ -936,13 +937,13 @@ void StickyScrollTest::testResolverBraceRefinesWithFreshSymbols()
 
     const SymbolIndex index{{{0, 0, 7}}};
     const PanelState viaResolver = computePanelState(
-        &doc, geometry, 5, ScopeContext{"text/x-c++src", index, doc.revision()});
+        &doc, geometry, 5, ScopeContext{"text/x-c++src", index});
     const PanelState viaRefined = computePanelState(&doc, geometry, 5, RefinedBraceScopeModel{index});
     QCOMPARE(viaResolver, viaRefined);
     QCOMPARE(viaResolver.chain.rows, (QList<int>{0}));
 }
 
-void StickyScrollTest::testResolverBraceFallsBackOnStaleSymbols()
+void StickyScrollTest::testResolverKeepsSymbolsWhileEditing()
 {
     QTextDocument doc;
     const QList<Line> lines = refinableBraceDocument();
@@ -951,11 +952,16 @@ void StickyScrollTest::testResolverBraceFallsBackOnStaleSymbols()
     geometry.top = 30;
 
     const SymbolIndex index{{{0, 0, 7}}};
+    const int revisionBefore = doc.revision();
+
+    QTextCursor cursor(doc.findBlockByNumber(5));
+    cursor.movePosition(QTextCursor::EndOfBlock);
+    cursor.insertText(QStringLiteral(";"));
+    QVERIFY(doc.revision() != revisionBefore);
+
     const PanelState viaResolver = computePanelState(
-        &doc, geometry, 5, ScopeContext{"text/x-c++src", index, doc.revision() - 1});
-    const PanelState viaBrace = computePanelState(&doc, geometry, 5);
-    QCOMPARE(viaResolver, viaBrace);
-    QVERIFY(viaResolver.chain.rows != (QList<int>{0}));
+        &doc, geometry, 5, ScopeContext{"text/x-c++src", index});
+    QCOMPARE(viaResolver.chain.rows, (QList<int>{0}));
 }
 
 void StickyScrollTest::testResolverYamlUsesIndentation()
@@ -967,7 +973,7 @@ void StickyScrollTest::testResolverYamlUsesIndentation()
 
     const SymbolIndex empty;
     const PanelState viaResolver = computePanelState(
-        &doc, geometry, 5, ScopeContext{"text/x-yaml", empty, doc.revision()});
+        &doc, geometry, 5, ScopeContext{"text/x-yaml", empty});
     const PanelState viaIndent = computePanelState(&doc, geometry, 5, IndentationScopeModel{});
     QCOMPARE(viaResolver, viaIndent);
     QVERIFY(!viaResolver.chain.rows.isEmpty());
@@ -982,7 +988,7 @@ void StickyScrollTest::testResolverMarkdownUsesHeadings()
 
     const SymbolIndex empty;
     const PanelState viaResolver = computePanelState(
-        &doc, geometry, 5, ScopeContext{"text/markdown", empty, doc.revision()});
+        &doc, geometry, 5, ScopeContext{"text/markdown", empty});
     const PanelState viaMarkdown = computePanelState(&doc, geometry, 5, MarkdownScopeModel{});
     QCOMPARE(viaResolver, viaMarkdown);
     QVERIFY(!viaResolver.chain.rows.isEmpty());
@@ -998,7 +1004,7 @@ void StickyScrollTest::testResolverUnknownMimeUsesBrace()
 
     const SymbolIndex empty;
     const PanelState viaResolver = computePanelState(
-        &doc, geometry, 5, ScopeContext{"application/octet-stream", empty, doc.revision()});
+        &doc, geometry, 5, ScopeContext{"application/octet-stream", empty});
     const PanelState viaBrace = computePanelState(&doc, geometry, 5);
     QCOMPARE(viaResolver, viaBrace);
 }

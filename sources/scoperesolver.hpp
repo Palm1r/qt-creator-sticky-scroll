@@ -44,7 +44,6 @@ struct ScopeContext
 {
     QString mimeType;
     const SymbolIndex &symbols;
-    int symbolsRevision = -1;
 };
 
 template <ViewportGeometry Geometry>
@@ -52,9 +51,8 @@ PanelState computePanelState(const QTextDocument *doc, const Geometry &geometry,
                              const ScopeContext &context)
 {
     const ScopeFormat format = scopeFormatFor(context.mimeType);
-    const bool symbolsFresh = format == ScopeFormat::Brace && !context.symbols.isEmpty()
-                              && context.symbolsRevision == doc->revision();
-    if (symbolsFresh)
+    const bool symbolsUsable = format == ScopeFormat::Brace && !context.symbols.isEmpty();
+    if (symbolsUsable)
         return computePanelState(doc, geometry, maxLines, RefinedBraceScopeModel{context.symbols});
 
     switch (format) {
