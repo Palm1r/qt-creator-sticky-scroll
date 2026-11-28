@@ -267,7 +267,7 @@ qreal StickyScrollWidget::lineHeight() const
         if (spacing > 0)
             return spacing;
     }
-    const FontSettings &fontSettings = m_editor->textDocument()->fontSettings();
+    const auto &fontSettings = m_editor->textDocument()->fontSettings();
     const qreal spacing = fontSettings.lineSpacing();
     if (spacing > 0)
         return spacing;
@@ -278,7 +278,7 @@ qreal StickyScrollWidget::lineHeight() const
 void StickyScrollWidget::paintEvent(QPaintEvent *)
 {
     QPainter painter(this);
-    const FontSettings &fontSettings = m_editor->textDocument()->fontSettings();
+    const auto &fontSettings = m_editor->textDocument()->fontSettings();
     const QTextCharFormat baseFormat = fontSettings.toTextCharFormat(C_TEXT);
     painter.fillRect(rect(), baseFormat.background());
 
