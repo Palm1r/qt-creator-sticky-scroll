@@ -61,7 +61,7 @@ Prebuilt plugins are attached to every
 
 1. Download the archive for your platform. It is named
    `StickyScroll-<tag>-QtC<version>-<platform>.7z` and must match your **exact**
-   Qt Creator version (releases currently target Qt Creator 20.0.0).
+   Qt Creator version (releases currently target Qt Creator 21.0.0).
 2. In Qt Creator open the **About Plugins…** dialog (under **Help** on
    Windows/Linux, under the **Qt Creator** menu on macOS) and click
    **Install Plugin…**.

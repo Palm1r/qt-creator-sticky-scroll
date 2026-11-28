@@ -19,6 +19,10 @@ The value for `QT_CREATOR_VERSION` specifies the Qt Creator version to use for b
 The value for `QT_CREATOR_SNAPSHOT` can either be `NO` or `latest` or the build ID of a specific
 snapshot build for the Qt Creator version that you specified.
 
+The value for `MSVC_TOOLSET_VERSION` specifies the MSVC toolset used for the Windows builds. It
+must match the MSVC version that the Qt version you specified is built with (`14.44` is
+Visual Studio 2022), regardless of which Visual Studio version the runner image ships.
+
 You need to keep these values updated for different versions of your plugin, and take care
 that the Qt version and Qt Creator version you specify are compatible.
 

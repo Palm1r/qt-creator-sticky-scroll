@@ -4,8 +4,9 @@ on: [push]
 
 env:
   PLUGIN_NAME: StickyScroll
-  QT_VERSION: 6.11.1
-  QT_CREATOR_VERSION: 20.0.0
+  QT_VERSION: 6.12.1
+  QT_CREATOR_VERSION: 21.0.0
+  MSVC_TOOLSET_VERSION: "14.44"
   MACOS_DEPLOYMENT_TARGET: "11.0"
   CMAKE_VERSION: "3.29.6"
   NINJA_VERSION: "1.12.1"
@@ -25,14 +26,14 @@ jobs:
             os: windows-2022,
             platform: windows_x64,
             cc: "cl", cxx: "cl",
-            environment_script: "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Auxiliary/Build/vcvars64.bat",
+            msvc_arch: "x64",
           }
         - {
             name: "Windows Latest MSVC Arm64", artifact: "Windows-arm64",
             os: windows-11-arm,
             platform: windows_arm64,
             cc: "cl", cxx: "cl",
-            environment_script: "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Auxiliary/Build/vcvarsarm64.bat",
+            msvc_arch: "arm64",
           }
         - {
             name: "Ubuntu Latest GCC", artifact: "Linux-x64",
@@ -206,25 +207,19 @@ jobs:
         unzip-to: 'qtcreator'
         platform: ${{ matrix.config.platform }}
 
+    - name: Set up MSVC
+      if: runner.os == 'Windows'
+      uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+      with:
+        arch: ${{ matrix.config.msvc_arch }}
+        toolset: ${{ env.MSVC_TOOLSET_VERSION }}
+
     - name: Build
       shell: cmake -P {0}
       run: |
         set(ENV{CC} ${{ matrix.config.cc }})
         set(ENV{CXX} ${{ matrix.config.cxx }})
         set(ENV{MACOSX_DEPLOYMENT_TARGET} "${{ env.MACOS_DEPLOYMENT_TARGET }}")
-
-        if ("${{ runner.os }}" STREQUAL "Windows" AND NOT "x${{ matrix.config.environment_script }}" STREQUAL "x")
-          execute_process(
-            COMMAND "${{ matrix.config.environment_script }}" && set
-            OUTPUT_FILE environment_script_output.txt
-          )
-          file(STRINGS environment_script_output.txt output_lines)
-          foreach(line IN LISTS output_lines)
-            if (line MATCHES "^([a-zA-Z0-9_-]+)=(.*)$")
-              set(ENV{${CMAKE_MATCH_1}} "${CMAKE_MATCH_2}")
-            endif()
-          endforeach()
-        endif()
 
         set(ENV{NINJA_STATUS} "[%f/%t %o/sec] ")
         if ("${{ runner.os }}" STREQUAL "macOS")
