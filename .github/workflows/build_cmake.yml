@@ -6,6 +6,7 @@ env:
   PLUGIN_NAME: StickyScroll
   QT_VERSION: 6.12.1
   QT_CREATOR_VERSION: 21.0.0
+  MSVC_TOOLSET_VERSION: "14.44"
   MACOS_DEPLOYMENT_TARGET: "11.0"
   CMAKE_VERSION: "3.29.6"
   NINJA_VERSION: "1.12.1"
@@ -25,14 +26,14 @@ jobs:
             os: windows-2022,
             platform: windows_x64,
             cc: "cl", cxx: "cl",
-            environment_script: "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Auxiliary/Build/vcvars64.bat",
+            environment_script: "vcvars64.bat",
           }
         - {
             name: "Windows Latest MSVC Arm64", artifact: "Windows-arm64",
             os: windows-11-arm,
             platform: windows_arm64,
             cc: "cl", cxx: "cl",
-            environment_script: "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Auxiliary/Build/vcvarsarm64.bat",
+            environment_script: "vcvarsarm64.bat",
           }
         - {
             name: "Ubuntu Latest GCC", artifact: "Linux-x64",
@@ -214,8 +215,24 @@ jobs:
         set(ENV{MACOSX_DEPLOYMENT_TARGET} "${{ env.MACOS_DEPLOYMENT_TARGET }}")
 
         if ("${{ runner.os }}" STREQUAL "Windows" AND NOT "x${{ matrix.config.environment_script }}" STREQUAL "x")
+          find_program(vswhere vswhere
+            PATHS
+              "C:/Program Files (x86)/Microsoft Visual Studio/Installer"
+              "C:/Program Files/Microsoft Visual Studio/Installer"
+            REQUIRED
+          )
           execute_process(
-            COMMAND "${{ matrix.config.environment_script }}" && set
+            COMMAND "${vswhere}" -latest -products * -property installationPath
+            OUTPUT_VARIABLE vs_path
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+          )
+          file(TO_CMAKE_PATH "${vs_path}" vs_path)
+          set(environment_script "${vs_path}/VC/Auxiliary/Build/${{ matrix.config.environment_script }}")
+          if (NOT EXISTS "${environment_script}")
+            message(FATAL_ERROR "Could not find '${environment_script}'")
+          endif()
+          execute_process(
+            COMMAND "${environment_script}" -vcvars_ver=$ENV{MSVC_TOOLSET_VERSION} && set
             OUTPUT_FILE environment_script_output.txt
           )
           file(STRINGS environment_script_output.txt output_lines)
@@ -224,6 +241,13 @@ jobs:
               set(ENV{${CMAKE_MATCH_1}} "${CMAKE_MATCH_2}")
             endif()
           endforeach()
+          string(FIND "$ENV{VCToolsVersion}" "$ENV{MSVC_TOOLSET_VERSION}" toolset_match)
+          if (NOT toolset_match EQUAL 0)
+            message(FATAL_ERROR
+              "MSVC toolset $ENV{MSVC_TOOLSET_VERSION} is not available in '${vs_path}' "
+              "(active toolset: '$ENV{VCToolsVersion}')")
+          endif()
+          message(STATUS "Using MSVC toolset $ENV{VCToolsVersion} from ${vs_path}")
         endif()
 
         set(ENV{NINJA_STATUS} "[%f/%t %o/sec] ")
