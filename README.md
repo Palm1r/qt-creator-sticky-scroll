@@ -81,6 +81,14 @@ combined binary and development package (Windows / Linux), or to the `Qt Creator
 directory of a combined binary and development package (macOS), and `<path_to_plugin_source>` is the
 relative or absolute path to this plugin directory.
 
+Or with CMake presets: create a `CMakeUserPresets.json` that inherits the `default` preset and sets
+`CMAKE_PREFIX_PATH` to your Qt Creator development package and the matching Qt, then run
+
+    cmake --preset <your-preset>
+    cmake --build --preset <your-preset>
+
+The build directory is `build/<your-preset>`.
+
 ## How to Run
 
 From the command line run
